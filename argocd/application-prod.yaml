@@ -1,0 +1,22 @@
+# Aplicación de ArgoCD para PROD: mismo chart, otros valores y sincronización MANUAL.
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: logros-service-prod
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/Pipe914/logros-service.git
+    targetRevision: main
+    path: helm/logros-service
+    helm:
+      valueFiles:
+        - values.yaml
+        - values-prod.yaml
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: logros-prod
+  syncPolicy:
+    syncOptions:
+      - CreateNamespace=true

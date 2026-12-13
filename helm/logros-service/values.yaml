@@ -1,0 +1,52 @@
+# Valores POR DEFECTO del chart.
+# Cada entorno los sobrescribe con su propio archivo (values-dev.yaml, values-prod.yaml).
+
+replicaCount: 1
+
+image:
+  repository: ghcr.io/pipe914/logros-service
+  tag: ""                  # vacío = usa appVersion del Chart.yaml
+  pullPolicy: IfNotPresent
+
+# Si el paquete de GHCR es privado, crear el secreto y poner su nombre aquí (ver README).
+imagePullSecrets: []
+
+service:
+  type: ClusterIP
+  port: 80                 # puerto del Service
+  targetPort: 8000         # puerto del contenedor (uvicorn)
+
+# Configuración de la aplicación -> se convierte en un ConfigMap (variables de entorno).
+config:
+  entorno: "default"
+  mensajeBienvenida: "Hola desde logros-service"
+  nivelLog: "info"
+
+resources:
+  requests:
+    cpu: 50m
+    memory: 64Mi
+  limits:
+    cpu: 200m
+    memory: 128Mi
+
+probes:
+  liveness:
+    path: /health
+    initialDelaySeconds: 5
+    periodSeconds: 10
+  readiness:
+    path: /ready
+    initialDelaySeconds: 3
+    periodSeconds: 5
+
+autoscaling:
+  enabled: false
+  minReplicas: 2
+  maxReplicas: 5
+  targetCPUUtilizationPercentage: 70
+
+ingress:
+  enabled: false
+  className: ""
+  host: logros.local

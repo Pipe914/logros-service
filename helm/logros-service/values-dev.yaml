@@ -1,0 +1,9 @@
+# Overrides del entorno DEV.
+# El pipeline de CI actualiza image.tag automáticamente en cada commit a main.
+replicaCount: 1
+image:
+  tag: "sha-93d7c0f"
+config:
+  entorno: "dev"
+  mensajeBienvenida: "Hola desde DEV: desplegado por ArgoCD"
+  nivelLog: "debug"

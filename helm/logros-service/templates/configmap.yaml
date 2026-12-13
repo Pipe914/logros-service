@@ -1,0 +1,12 @@
+# Variables de entorno de la aplicación, tomadas de .Values.config
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ include "logros.fullname" . }}-config
+  labels:
+    {{- include "logros.labels" . | nindent 4 }}
+data:
+  APP_ENV: {{ .Values.config.entorno | quote }}
+  APP_VERSION: {{ .Values.image.tag | default .Chart.AppVersion | quote }}
+  MENSAJE_BIENVENIDA: {{ .Values.config.mensajeBienvenida | quote }}
+  LOG_LEVEL: {{ .Values.config.nivelLog | quote }}

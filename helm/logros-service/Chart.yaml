@@ -1,0 +1,6 @@
+apiVersion: v2
+name: logros-service
+description: Chart de Helm del microservicio de logros (Gamification)
+type: application
+version: 0.1.0        # versión del chart
+appVersion: "1.0.0"   # versión de la aplicación (se usa si image.tag está vacío)

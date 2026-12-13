@@ -1,0 +1,11 @@
+.git
+.github
+helm
+argocd
+docs
+scripts
+tests
+__pycache__
+*.pyc
+.pytest_cache
+.venv

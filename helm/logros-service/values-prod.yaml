@@ -1,0 +1,23 @@
+# Overrides del entorno PROD.
+# El tag se promueve a mano (copiando un tag ya probado en dev), y ArgoCD sincroniza manualmente.
+image:
+  tag: "latest"
+
+config:
+  entorno: "prod"
+  mensajeBienvenida: "logros-service en producción"
+  nivelLog: "warning"
+
+resources:
+  requests:
+    cpu: 100m
+    memory: 128Mi
+  limits:
+    cpu: 500m
+    memory: 256Mi
+
+autoscaling:
+  enabled: true
+  minReplicas: 2
+  maxReplicas: 5
+  targetCPUUtilizationPercentage: 70

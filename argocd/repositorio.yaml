@@ -1,0 +1,14 @@
+# Registro declarativo del repositorio Git como fuente de ArgoCD.
+# ArgoCD reconoce este Secret por la etiqueta "secret-type: repository" y lo muestra en
+# Settings -> Repositories. Como el repositorio es público, no necesita usuario ni token.
+apiVersion: v1
+kind: Secret
+metadata:
+  name: repo-logros-service
+  namespace: argocd
+  labels:
+    argocd.argoproj.io/secret-type: repository
+stringData:
+  type: git
+  name: logros-service
+  url: https://github.com/Pipe914/logros-service.git

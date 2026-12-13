@@ -1,0 +1,81 @@
+# Pipeline CI/CD: se ejecuta con cada commit en la rama main.
+# 1) Pruebas  2) Construye y publica la imagen en GHCR  3) Actualiza el tag en values-dev.yaml
+# ArgoCD detecta ese cambio en Git y despliega automáticamente (GitOps).
+name: CI/CD logros-service
+
+on:
+  push:
+    branches: [main]
+    paths-ignore:
+      - "helm/logros-service/values-*.yaml"   # evita un ciclo cuando el pipeline actualiza el tag
+      - "docs/**"
+      - "**.md"
+  workflow_dispatch: {}
+
+env:
+  IMAGE_NAME: logros-service
+
+jobs:
+  pruebas:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Instalar dependencias
+        run: pip install -r requirements.txt -r requirements-dev.txt
+      - name: Ejecutar pruebas
+        run: pytest -v
+
+  construir-y-publicar:
+    needs: pruebas
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    outputs:
+      tag: ${{ steps.vars.outputs.tag }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Definir tag e imagen
+        id: vars
+        run: |
+          echo "tag=sha-${GITHUB_SHA::7}" >> "$GITHUB_OUTPUT"
+          # GHCR exige el nombre del dueño en minúsculas
+          echo "image=ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/${IMAGE_NAME}" >> "$GITHUB_OUTPUT"
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Construir y publicar imagen
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          push: true
+          tags: |
+            ${{ steps.vars.outputs.image }}:${{ steps.vars.outputs.tag }}
+            ${{ steps.vars.outputs.image }}:latest
+
+  actualizar-manifiestos:
+    needs: construir-y-publicar
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0   # historial completo para poder hacer rebase antes del push
+      - name: Actualizar image.tag en values-dev.yaml
+        run: |
+          TAG="${{ needs.construir-y-publicar.outputs.tag }}"
+          yq -i ".image.tag = \"${TAG}\"" helm/logros-service/values-dev.yaml
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add helm/logros-service/values-dev.yaml
+          git commit -m "ci: despliega ${TAG} en dev [skip ci]" || echo "Sin cambios"
+          # Si entró otro commit mientras corría el pipeline, se integra antes de publicar.
+          git pull --rebase origin main
+          git push origin HEAD:main
