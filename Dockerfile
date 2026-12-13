@@ -15,7 +15,9 @@ WORKDIR /app
 # Usuario sin privilegios: buena práctica de seguridad en contenedores.
 RUN useradd --create-home --uid 10001 appuser
 COPY --from=dependencias /install /usr/local
-COPY app ./app
+# El código queda a nombre del usuario sin privilegios: así puede leerlo sin importar
+# los permisos que tengan los archivos en la máquina donde se construye la imagen.
+COPY --chown=appuser:appuser app ./app
 USER 10001
 
 EXPOSE 8000
