@@ -29,7 +29,7 @@ LOGROS_INICIALES = [
     Logro("PRIMERA_COMPRA", "Primera compra", 100),
     Logro("CLIENTE_FRECUENTE", "Cliente frecuente", 500),
     Logro("EMBAJADOR", "Embajador de la marca", 1000),
-    #Logro("LEYENDA", "Leyenda del programa", 2000),
+    Logro("LEYENDA", "Leyenda del programa", 2000),
 ]
 
 
