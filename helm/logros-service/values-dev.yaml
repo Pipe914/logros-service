@@ -2,7 +2,7 @@
 # El pipeline de CI actualiza image.tag automáticamente en cada commit a main.
 replicaCount: 1
 image:
-  tag: "sha-6e49b4d"
+  tag: "sha-bd24b06"
 config:
   entorno: "dev"
   mensajeBienvenida: "Hola desde DEV: desplegado por ArgoCD"
