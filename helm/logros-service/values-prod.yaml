@@ -1,7 +1,7 @@
 # Overrides del entorno PROD.
 # El tag se promueve a mano (copiando un tag ya probado en dev), y ArgoCD sincroniza manualmente.
 image:
-  tag: "sha-9d4d696"
+  tag: "sha-6e49b4d"
 
 config:
   entorno: "prod"
